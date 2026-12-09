@@ -125,6 +125,12 @@ func TestValidateNfProfileRejectsLegacyAddressing(t *testing.T) {
 		{"URL_in_apiPrefix", func(p *models.Nrf_NFMgmt_NFProfile) {
 			p.NfServices[0].ApiPrefix = "http://127.0.0.18:8000"
 		}},
+		{"IPv4_mapped_IPv6_in_ipv4Addresses", func(p *models.Nrf_NFMgmt_NFProfile) {
+			p.Ipv4Addresses = []string{"::ffff:10.0.0.1"}
+		}},
+		{"IPv4_mapped_IPv6_in_ipEndPoints", func(p *models.Nrf_NFMgmt_NFProfile) {
+			p.NfServices[0].IpEndPoints[0].Ipv4Address = "::ffff:10.0.0.1"
+		}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

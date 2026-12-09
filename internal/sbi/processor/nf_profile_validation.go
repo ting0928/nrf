@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net"
+	"net/netip"
 	"regexp"
 
 	"github.com/google/uuid"
@@ -132,6 +133,9 @@ func validateIPEndPoint(endpoint models.Nrf_NFMgmt_IpEndPoint) error {
 	if endpoint.Transport != "" && endpoint.Transport != models.Nrf_NFMgmt_TransportProtocol_TCP {
 		return fmt.Errorf("transport must be TCP")
 	}
+	if endpoint.Ipv4Address != "" && !validIPv4(endpoint.Ipv4Address) {
+		return fmt.Errorf("invalid IpEndPoint IPv4: %q", endpoint.Ipv4Address)
+	}
 	return validator.ValidateIpEndPoint(endpoint.Ipv4Address, endpoint.Ipv6Address, endpoint.Port)
 }
 
@@ -140,10 +144,11 @@ func validHeartBeatTimer(heartBeatTimer int32) bool {
 	return heartBeatTimer >= minHeartBeatTimer && heartBeatTimer <= maxHeartBeatTimer
 }
 
-// validIPv4 reports whether address is an IPv4 literal.
+// validIPv4 reports whether address is an Ipv4Addr (TS 29.571 5.2.2): dotted-decimal only, so an
+// IPv4-mapped IPv6 literal such as ::ffff:10.0.0.1 is rejected.
 func validIPv4(address string) bool {
-	ip := net.ParseIP(address)
-	return ip != nil && ip.To4() != nil
+	ip, err := netip.ParseAddr(address)
+	return err == nil && ip.Is4()
 }
 
 // validFqdn reports whether fqdn matches the TS 29.571 Fqdn data type.
